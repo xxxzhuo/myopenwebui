@@ -1318,10 +1318,11 @@ DEFAULT_MODEL_PARAMS = PersistentConfig(
     {},
 )
 
+# 🦞 先搜 AI - 新用户注册自动激活，无需管理员审核
 DEFAULT_USER_ROLE = PersistentConfig(
     "DEFAULT_USER_ROLE",
     "ui.default_user_role",
-    os.getenv("DEFAULT_USER_ROLE", "pending"),
+    os.getenv("DEFAULT_USER_ROLE", "user"),
 )
 
 DEFAULT_GROUP_ID = PersistentConfig(
