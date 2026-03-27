@@ -1005,11 +1005,12 @@
 
 	const initNewChat = async () => {
 		console.log('initNewChat');
-		if ($user?.role !== 'admin' && $user?.permissions?.chat?.temporary_enforced) {
-			await temporaryChatEnabled.set(true);
-		}
+		try {
+			if ($user?.role !== 'admin' && $user?.permissions?.chat?.temporary_enforced) {
+				await temporaryChatEnabled.set(true);
+			}
 
-		if ($settings?.temporaryChatByDefault ?? false) {
+			if ($settings?.temporaryChatByDefault ?? false) {
 			if ($temporaryChatEnabled === false) {
 				await temporaryChatEnabled.set(true);
 			} else if ($temporaryChatEnabled === null) {
@@ -1189,6 +1190,13 @@
 
 		const chatInput = document.getElementById('chat-input');
 		setTimeout(() => chatInput?.focus(), 0);
+		} catch (error) {
+			console.error('[initNewChat] Error:', error);
+		} finally {
+			// 🦞 先搜 AI 修复：域名访问时首页加载完成后设置 loading = false
+			// 根因：initNewChat 从未设置 loading = false，导致域名访问时界面永远卡在加载状态
+			loading = false;
+		}
 	};
 
 	const loadChat = async () => {

@@ -449,14 +449,16 @@ export const setDefaultPromptSuggestions = async (token: string, promptSuggestio
 	return res;
 };
 
-export const getBanners = async (token: string): Promise<Banner[]> => {
+// 🦞 先搜 AI 修复：域名访问时首页中间区域空白问题
+// 修改：将 /configs/banners 改为 /banners（支持匿名访问）
+export const getBanners = async (token: string = ''): Promise<Banner[]> => {
 	let error = null;
 
-	const res = await fetch(`${WEBUI_API_BASE_URL}/configs/banners`, {
+	const res = await fetch(`${WEBUI_API_BASE_URL}/banners`, {
 		method: 'GET',
 		headers: {
-			'Content-Type': 'application/json',
-			Authorization: `Bearer ${token}`
+			'Content-Type': 'application/json'
+			// 🦞 匿名访问不需要 token
 		}
 	})
 		.then(async (res) => {
@@ -476,10 +478,11 @@ export const getBanners = async (token: string): Promise<Banner[]> => {
 	return res;
 };
 
+// 🦞 先搜 AI 修复：域名访问时首页中间区域空白问题
 export const setBanners = async (token: string, banners: Banner[]) => {
 	let error = null;
 
-	const res = await fetch(`${WEBUI_API_BASE_URL}/configs/banners`, {
+	const res = await fetch(`${WEBUI_API_BASE_URL}/banners`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
