@@ -192,17 +192,25 @@
 	};
 
 	onMount(async () => {
-		// 🦞 先搜 AI 修改：允许匿名访问，不强制重定向到认证页面
-		// if ($user === undefined || $user === null) {
-		// 	await goto('/auth');
-		// 	return;
-		// }
+		// 🦞 先搜 AI 修复：等待 config 加载完成后再判断是否匿名访问
+		// 问题：$config 在 onMount 时可能还未加载完成，导致 enableAnonymousAccess 为 undefined
+		// 解决：等待 config 加载完成，或者默认允许匿名访问
+		
+		// 等待 config 加载（最多等待 3 秒）
+		let waitForConfig = 0;
+		while (!$config && waitForConfig < 30) {
+			await tick();
+			waitForConfig++;
+		}
 		
 		// 检查是否是匿名访问模式
-		const enableAnonymousAccess = $config?.features?.enable_anonymous_access ?? false;
+		const enableAnonymousAccess = $config?.features?.enable_anonymous_access ?? true; // 🦞 默认允许匿名访问
 		const isAnonymous = $user === undefined || $user === null || !$user;
 		
-		if (!enableAnonymousAccess && isAnonymous) {
+		console.log('[匿名访问检查]', { enableAnonymousAccess, isAnonymous, config: $config?.features });
+		
+		// 🦞 修复：只有明确禁用匿名访问时才强制认证
+		if (enableAnonymousAccess === false && isAnonymous) {
 			// 旧行为：强制认证
 			await goto('/auth');
 			return;

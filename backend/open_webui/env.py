@@ -499,8 +499,9 @@ ENABLE_SIGNUP_PASSWORD_CONFIRMATION = (
 )
 
 # 🦞 先搜 AI - 允许匿名访问（用户可以直接看到页面，点击操作时再认证）
+# 默认启用匿名访问，确保域名访问时可以看到首页
 ENABLE_ANONYMOUS_ACCESS = (
-    os.environ.get("ENABLE_ANONYMOUS_ACCESS", "False").lower() == "true"
+    os.environ.get("ENABLE_ANONYMOUS_ACCESS", "True").lower() == "true"
 )
 
 ####################################
