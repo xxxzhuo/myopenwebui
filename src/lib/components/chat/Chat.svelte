@@ -1027,9 +1027,14 @@
 			.filter((m) => !(m?.info?.meta?.hidden ?? false))
 			.map((m) => m.id);
 
+		const allowUserModelSelection = $user?.role !== 'user';
+
 		const defaultModels = $config?.default_models ? $config?.default_models.split(',') : [];
 
-		if ($page.url.searchParams.get('models') || $page.url.searchParams.get('model')) {
+		if (
+			allowUserModelSelection &&
+			($page.url.searchParams.get('models') || $page.url.searchParams.get('model'))
+		) {
 			const urlModels = (
 				$page.url.searchParams.get('models') ||
 				$page.url.searchParams.get('model') ||

@@ -45,22 +45,39 @@
 	let sourceIds = [];
 	$: getSourceIds(sources);
 
+	const isValidSourceTitle = (value) => {
+		if (typeof value !== 'string') return false;
+		const normalized = value.trim();
+		if (!normalized) return false;
+		const lowered = normalized.toLowerCase();
+		return lowered !== 'undefined' && lowered !== 'null' && lowered !== 'n/a';
+	};
+
 	const getSourceIds = (sources) => {
+		if (model?.info?.meta?.capabilities?.citations === false) {
+			sourceIds = [];
+			return;
+		}
+
 		const result = [];
 		for (const source of sources ?? []) {
 			for (let index = 0; index < (source.document ?? []).length; index++) {
-				if (model?.info?.meta?.capabilities?.citations == false) {
-					result.push('N/A');
-					continue;
-				}
 				const metadata = source.metadata?.[index];
-				const id = metadata?.source ?? 'N/A';
-				if (metadata?.name) {
-					result.push(metadata.name);
-				} else if (id.startsWith('http://') || id.startsWith('https://')) {
-					result.push(id);
-				} else {
-					result.push(source?.source?.name ?? id);
+				const metadataName = metadata?.name;
+				const metadataSource = metadata?.source;
+				const sourceName = source?.source?.name;
+
+				if (isValidSourceTitle(metadataName)) {
+					result.push(metadataName.trim());
+				} else if (
+					typeof metadataSource === 'string' &&
+					metadataSource.trim().startsWith('http')
+				) {
+					result.push(metadataSource.trim());
+				} else if (isValidSourceTitle(sourceName)) {
+					result.push(sourceName.trim());
+				} else if (isValidSourceTitle(metadataSource)) {
+					result.push(metadataSource.trim());
 				}
 			}
 		}

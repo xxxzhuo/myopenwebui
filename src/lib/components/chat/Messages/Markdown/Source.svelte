@@ -20,8 +20,16 @@
 		return domain;
 	}
 
+	const isValidSourceTitle = (value: string | null | undefined) => {
+		if (typeof value !== 'string') return false;
+		const normalized = value.trim();
+		if (!normalized) return false;
+		const lowered = normalized.toLowerCase();
+		return lowered !== 'undefined' && lowered !== 'null' && lowered !== 'n/a';
+	};
+
 	const getDisplayTitle = (title: string) => {
-		if (!title) return 'N/A';
+		if (!isValidSourceTitle(title)) return '';
 		if (title.length > 30) {
 			return title.slice(0, 15) + '...' + title.slice(-10);
 		}
@@ -38,7 +46,7 @@
 	}
 </script>
 
-{#if title !== 'N/A'}
+{#if isValidSourceTitle(title)}
 	<button
 		aria-label={$i18n.t('View source: {{title}}', { title: formattedTitle(decodeString(title)) })}
 		class="text-[10px] w-fit translate-y-[2px] px-2 py-0.5 dark:bg-white/5 dark:text-white/80 dark:hover:text-white bg-gray-50 text-black/80 hover:text-black transition rounded-xl"

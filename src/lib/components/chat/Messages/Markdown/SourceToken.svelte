@@ -11,6 +11,14 @@
 	let containerElement;
 	let openPreview = false;
 
+	const isValidSourceTitle = (value: string | null | undefined) => {
+		if (typeof value !== 'string') return false;
+		const normalized = value.trim();
+		if (!normalized) return false;
+		const lowered = normalized.toLowerCase();
+		return lowered !== 'undefined' && lowered !== 'null' && lowered !== 'n/a';
+	};
+
 	// Helper function to return only the domain from a URL
 	function getDomain(url: string): string {
 		const domain = url.replace('http://', '').replace('https://', '').split(/[/?#]/)[0];
@@ -31,54 +39,78 @@
 	}
 
 	const getDisplayTitle = (title: string) => {
-		if (!title) return 'N/A';
+		if (!isValidSourceTitle(title)) return '';
 		if (title.length > 30) {
 			return title.slice(0, 15) + '...' + title.slice(-10);
 		}
 		return title;
 	};
+
+	const getResolvedTitle = (index: number) => {
+		const value = sourceIds[index];
+		return isValidSourceTitle(value) ? value.trim() : null;
+	};
+
+	const getValidIdentifiers = () => {
+		const identifiers = token.citationIdentifiers ?? token.ids ?? [];
+		return identifiers.filter((identifier) => {
+			const index =
+				typeof identifier === 'string' ? parseInt(identifier.split('#')[0]) - 1 : identifier - 1;
+			return index >= 0 && isValidSourceTitle(sourceIds[index]);
+		});
+	};
 </script>
 
 {#if sourceIds}
-	{#if (token?.ids ?? []).length == 1}
-		{@const id = token.ids[0]}
-		{@const identifier = token.citationIdentifiers ? token.citationIdentifiers[0] : id - 1}
-		<Source id={identifier} title={sourceIds[id - 1]} {onClick} />
-	{:else}
-		<LinkPreview.Root openDelay={0} bind:open={openPreview}>
-			<LinkPreview.Trigger>
-				<button
-					aria-label={`${getDisplayTitle(formattedTitle(decodeString(sourceIds[token.ids[0] - 1])))} +${(token?.ids ?? []).length - 1} more sources`}
-					class="text-[10px] w-fit translate-y-[2px] px-2 py-0.5 dark:bg-white/5 dark:text-white/80 dark:hover:text-white bg-gray-50 text-black/80 hover:text-black transition rounded-xl"
-					on:click={() => {
-						openPreview = !openPreview;
-					}}
+	{@const validIdentifiers = getValidIdentifiers()}
+	{#if validIdentifiers.length === 1}
+		{@const identifier = validIdentifiers[0]}
+		{@const sourceIndex =
+			typeof identifier === 'string' ? parseInt(identifier.split('#')[0]) - 1 : identifier - 1}
+		<Source id={identifier} title={getResolvedTitle(sourceIndex)} {onClick} />
+	{:else if validIdentifiers.length > 1}
+		{@const firstIdentifier = validIdentifiers[0]}
+		{@const firstIndex =
+			typeof firstIdentifier === 'string'
+				? parseInt(firstIdentifier.split('#')[0]) - 1
+				: firstIdentifier - 1}
+		{@const firstTitle = getResolvedTitle(firstIndex)}
+		{#if firstTitle}
+			<LinkPreview.Root openDelay={0} bind:open={openPreview}>
+				<LinkPreview.Trigger>
+					<button
+						aria-label={`${getDisplayTitle(formattedTitle(decodeString(firstTitle)))} +${validIdentifiers.length - 1} more sources`}
+						class="text-[10px] w-fit translate-y-[2px] px-2 py-0.5 dark:bg-white/5 dark:text-white/80 dark:hover:text-white bg-gray-50 text-black/80 hover:text-black transition rounded-xl"
+						on:click={() => {
+							openPreview = !openPreview;
+						}}
+					>
+						<span class="line-clamp-1">
+							{getDisplayTitle(formattedTitle(decodeString(firstTitle)))}
+							<span class="dark:text-white/50 text-black/50"
+								>+{validIdentifiers.length - 1}</span
+							>
+						</span>
+					</button>
+				</LinkPreview.Trigger>
+				<LinkPreview.Content
+					class="z-[999]"
+					align="start"
+					strategy="fixed"
+					sideOffset={6}
+					el={containerElement}
 				>
-					<span class="line-clamp-1">
-						{getDisplayTitle(formattedTitle(decodeString(sourceIds[token.ids[0] - 1])))}
-						<span class="dark:text-white/50 text-black/50">+{(token?.ids ?? []).length - 1}</span>
-					</span>
-				</button>
-			</LinkPreview.Trigger>
-			<LinkPreview.Content
-				class="z-[999]"
-				align="start"
-				strategy="fixed"
-				sideOffset={6}
-				el={containerElement}
-			>
-				<div class="bg-gray-50 dark:bg-gray-850 rounded-xl p-1 cursor-pointer">
-					{#each token.citationIdentifiers ?? token.ids as identifier}
-						{@const id =
-							typeof identifier === 'string' ? parseInt(identifier.split('#')[0]) : identifier}
-						<div class="">
-							<Source id={identifier} title={sourceIds[id - 1]} {onClick} />
-						</div>
-					{/each}
-				</div>
-			</LinkPreview.Content>
-		</LinkPreview.Root>
+					<div class="bg-gray-50 dark:bg-gray-850 rounded-xl p-1 cursor-pointer">
+						{#each validIdentifiers as identifier}
+							{@const id =
+								typeof identifier === 'string' ? parseInt(identifier.split('#')[0]) : identifier}
+							<div class="">
+								<Source id={identifier} title={getResolvedTitle(id - 1)} {onClick} />
+							</div>
+						{/each}
+					</div>
+				</LinkPreview.Content>
+			</LinkPreview.Root>
+		{/if}
 	{/if}
-{:else}
-	<span>{token.raw}</span>
 {/if}

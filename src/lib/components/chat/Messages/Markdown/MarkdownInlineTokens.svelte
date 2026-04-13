@@ -133,8 +133,6 @@
 	{:else if token.type === 'citation'}
 		{#if (sourceIds ?? []).length > 0}
 			<SourceToken {id} {token} {sourceIds} onClick={onSourceClick} />
-		{:else}
-			<TextToken {token} {done} />
 		{/if}
 	{:else if token.type === 'text'}
 		<TextToken {token} {done} />

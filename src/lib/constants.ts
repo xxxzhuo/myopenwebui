@@ -4,7 +4,7 @@ import { browser, dev } from '$app/environment';
 // 🦞 先搜 AI - 品牌名称
 export const APP_NAME = '先搜 AI';
 
-export const WEBUI_HOSTNAME = browser ? (dev ? `${location.hostname}:8080` : ``) : '';
+export const WEBUI_HOSTNAME = browser ? (dev ? `${location.hostname}:8765` : ``) : '';
 export const WEBUI_BASE_URL = browser ? (dev ? `http://${WEBUI_HOSTNAME}` : ``) : ``;
 export const WEBUI_API_BASE_URL = `${WEBUI_BASE_URL}/api/v1`;
 
